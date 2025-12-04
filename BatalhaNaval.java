@@ -140,10 +140,20 @@ public class BatalhaNaval {
         // LER COORDENADAS COM PROTEÇÃO
         int x = lerInteiro("Digite a linha (0-9): ");
         int y = lerInteiro("Digite a coluna (0-9): ");
-        // TODO: validar posição
-        // TODO: verificar repetição
-        // TODO: aplicar acerto/erro
-        // TODO: atualizar contadorTiros
+
+        if (!posicaoValida(x, y)) {     // TODO: validar posição
+            return EM_ANDAMENTO;
+        }
+        if (posicaoJaAlvejada(x, y)) {   // TODO: verificar repetição
+            System.out.println("Essa posição já foi usada!");
+            return EM_ANDAMENTO;
+        }
+        zonaDeGuerra[x][y] += 10;   // TODO: aplicar acerto/erro
+        contadorTiros ++;     // TODO: atualizar contadorTiros
+        
+        
+        
+        
         // TODO: atualizar pontuacao
         // TODO: verificar vitória/derrota
         return EM_ANDAMENTO;
