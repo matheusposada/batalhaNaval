@@ -30,6 +30,7 @@ public class BatalhaNaval {
     static int[][] zonaDeGuerra = new int[TAM_MAT][TAM_MAT];
     static int contadorTiros = 0;
     static int pontuacao = 0;
+    static int acertosSeguidos = 0; //Bonus por acerto seguido
     static final Random rand = new Random();
     static final Scanner teclado = new Scanner(System.in);
     // Ativa ou desativa visualização dos navios
@@ -86,7 +87,7 @@ public class BatalhaNaval {
     // IMPRESSÃO DO TABULEIRO
     // ============================================================
     public static void imprimeMatriz() {
-        System.out.print(" ");
+        System.out.print("    ");
         for (int y = 0; y < TAM_MAT; y++)
             System.out.printf(" %2d", y);
         System.out.println("\n " + " --".repeat(TAM_MAT));
@@ -133,9 +134,7 @@ public class BatalhaNaval {
     // ============================================================
     // MÉTODO TIRO()
     // ============================================================
-    static int tiro() {
-        // ESTE MÉTODO FICARÁ PARA OS ALUNOS IMPLEMENTAREM
-        // O esqueleto abaixo é apenas a estrutura:
+    static int tiro() { 
         System.out.println("\n--- TENTATIVA DE TIRO ---");
         // LER COORDENADAS COM PROTEÇÃO
         int x = lerInteiro("Digite a linha (0-9): ");
@@ -151,11 +150,32 @@ public class BatalhaNaval {
         zonaDeGuerra[x][y] += 10;   // TODO: aplicar acerto/erro
         contadorTiros ++;     // TODO: atualizar contadorTiros
         
+        int id = zonaDeGuerra[x][y] - 10;
+        if (id != LIVRE) {
+            atualizarPontuacao(id);
+            acertosSeguidos ++; //Bonus por acerto seguido
+            System.out.println("Acertou um navio!");
+            switch(id){
+                case PORTA_AVIOES: System.out.println("Você acertou o PORTA-AVIÕES! (+100 pontos)"); break;   // Dica do tipo de navio após acerto
+                case FRAGATA: System.out.println("Você acertou uma FRAGATA! (+20 pontos)" ); break;
+                case SUBMARINO: System.out.println("Você acertou um SUBMARINO! (+50 pontos)"); break;
+            } 
+        } else {
+            System.out.println("Água...");
+        }
         
-        
-        
-        // TODO: atualizar pontuacao
-        // TODO: verificar vitória/derrota
+        if (acertosSeguidos == 2) {
+            pontuacao += 10;
+            System.out.println("COMBO! Dois acertos seguidos (+10 pontos)");
+            acertosSeguidos = 0;
+        }        
+
+        if (todosNaviosAtingidos()) { // TODO: verificar vitória
+            return VITORIA;
+        }   
+        if (contadorTiros >= MAX_TIROS) { // TODO: verificar derrota
+            return DERROTA;
+        }
         return EM_ANDAMENTO;
     }
 
@@ -177,14 +197,17 @@ public class BatalhaNaval {
             System.out.println("\nPontuação: " + pontuacao);
             System.out.println("Tiros restantes: " + (MAX_TIROS - contadorTiros));
             imprimeMatriz();
-        } while (situacao == EM_ANDAMENTO);
-        // ======================================================
-        // Código final do jogo – deixado para os alunos
-        // ======================================================
-        // Deve exibir:
-        // - nome do jogador
-        // - tiros utilizados
-        // - vitória ou derrota
-        // - pontuação final
-    }
+        } while (situacao == EM_ANDAMENTO);        
+      
+        System.out.println("\n===== FIM DE JOGO =====");
+        System.out.println("Jogador: " + nome);  // - nome do jogador
+        System.out.println("Tiros utilizados: " + contadorTiros); // - tiros utilizados
+
+        if (situacao == VITORIA)
+            System.out.println("Resultado: VITÓRIA!"); // - vitória ou derrota
+        else
+            System.out.println("Resultado: DERROTA."); // - vitória ou derrota
+
+            System.out.println("Pontuação final: " + pontuacao);   // - pontuação final
+        }
 }
